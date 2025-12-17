@@ -45,6 +45,10 @@ create table spider_db.job_info
 python boss_selenium.py
 ```
 
+### 代理池配置
+- 在 `boss_selenium.py` 顶部的 `PROXY_POOL` 列表中填入可用的 HTTP/HTTPS 代理，例如 `http://username:password@proxy-host:port`。
+- 运行时会随机选取其中一个代理启动浏览器，在请求失败回退到首页时也会自动切换新代理并继续抓取。
+
 ## 3.运行结果
 控制台显示:
 ![img.png](img.png)

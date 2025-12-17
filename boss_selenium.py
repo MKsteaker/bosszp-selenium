@@ -5,13 +5,39 @@
 # @function: the script is used to do something.
 # @version : V1
 import datetime
+import random
 import time
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from dbutils import DBUtils
 
-browser = webdriver.Edge()
+PROXY_POOL = [
+    # 在此处填充代理，示例："http://username:password@proxy-host:port" 或 "http://proxy-host:port"
+]
+
+
+def create_browser():
+    options = webdriver.EdgeOptions()
+    chosen_proxy = None
+    if PROXY_POOL:
+        chosen_proxy = random.choice(PROXY_POOL)
+        options.add_argument(f"--proxy-server={chosen_proxy}")
+        print(f"当前使用代理: {chosen_proxy}")
+    return webdriver.Edge(options=options)
+
+
+browser = create_browser()
+
+
+def reload_with_new_proxy(url):
+    global browser
+    try:
+        browser.quit()
+    except Exception:
+        pass
+    browser = create_browser()
+    browser.get(url)
 city_map = {
     "北京": ["北京"],
     "天津": ["天津"],
@@ -146,7 +172,7 @@ for i in range(85):
         show_ele = browser.find_element(by=By.XPATH, value='//*[@id="main"]/div/div[1]/div/div[1]/dl[1]/dd/b')
         show_ele.click()
     except:
-        browser.get(index_url)
+        reload_with_new_proxy(index_url)
         # 模拟点击 互联网/AI 展示出岗位分类
         show_ele = browser.find_element(by=By.XPATH, value='//*[@id="main"]/div/div[1]/div/div[1]/dl[1]/dd/b')
         show_ele.click()
